@@ -1,0 +1,7 @@
+const {plan,manifest}=require('./model')
+const test=require('node:test'), assert=require('node:assert/strict')
+test('caps burst',()=>assert.equal(plan(2,10,60,6)[5].next,10))
+test('tolerance prevents extra replica',()=>assert.equal(plan(2,10,60,1)[14].next,2))
+test('round up after a burst',()=>assert.equal(plan(2,10,60,2)[14].next,3))
+test('target exported',()=>assert.equal(manifest(2,10,65).spec.metrics[0].resource.target.averageUtilization,65))
+test('respects bounds',()=>{for(let b=1;b<=10;b++)for(const r of plan(3,9,65,b))assert.ok(r.next>=3&&r.next<=9)})
